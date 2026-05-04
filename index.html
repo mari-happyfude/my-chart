@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>動けない私を変える診断チャート</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&family=Kaisei+Opti:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #f9b8c8;
+    --pink-light: #fde8ee;
+    --pink-mid: #f5cdd8;
+    --lavender: #d8caed;
+    --lavender-light: #ede8f8;
+    --mint: #b8e0d4;
+    --mint-light: #e2f4ef;
+    --peach: #fcd5b5;
+    --peach-light: #fef0e4;
+    --yellow: #fbe9a0;
+    --cream: #fffbf5;
+    --text: #5a4a5a;
+    --text-light: #8a7a8a;
+    --white: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    background: var(--cream);
+    min-height: 100vh;
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* Background blobs */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -100px; left: -100px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, #fde8ee 0%, transparent 70%);
+    border-radius: 50%;
+    z-index: 0;
+    pointer-events: none;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -100px; right: -100px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, #ede8f8 0%, transparent 70%);
+    border-radius: 50%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .container {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 36px;
+    animation: fadeDown 0.7s ease both;
+  }
+
+  .header-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--pink), var(--lavender));
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 6px 16px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+
+  .header h1 {
+    font-family: 'Kaisei Opti', serif;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .header h1 span {
+    background: linear-gradient(135deg, #e88fa5, #9b7ec8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .header p {
+    font-size: 14px;
+    color: var(--text-light);
+    line-height: 1.8;
+  }
+
+  /* Card */
+  .card {
+    background: white;
+    border-radius: 24px;
+    padding: 28px 24px;
+    box-shadow: 0 4px 24px rgba(180, 150, 180, 0.12);
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .step-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--text-light);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .question {
+    font-family: 'Kaisei Opti', serif;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.6;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .question-sub {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-bottom: 24px;
+    line-height: 1.7;
+  }
+
+  /* Choice buttons (Step1) */
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .choice-btn {
+    border: none;
+    border-radius: 16px;
+    padding: 16px 20px;
+    text-align: left;
+    cursor: pointer;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .choice-btn::after {
+    content: '→';
+    position: absolute;
+    right: 18px;
+    font-size: 16px;
+    opacity: 0.5;
+    transition: opacity 0.2s, right 0.2s;
+  }
+
+  .choice-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(180,150,180,0.18);
+  }
+  .choice-btn:hover::after { opacity: 1; right: 14px; }
+
+  .choice-btn .illust {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+  }
+
+  .choice-btn .choice-text { flex: 1; }
+  .choice-btn .choice-sub {
+    font-size: 12px;
+    font-weight: 400;
+    margin-top: 2px;
+    opacity: 0.7;
+  }
+
+  .btn-pink    { background: var(--pink-light);    }
+  .btn-lavender{ background: var(--lavender-light);}
+  .btn-mint    { background: var(--mint-light);    }
+
+  /* Yes/No buttons (Step2) */
+  .yn-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 4px;
+  }
+
+  .yn-btn {
+    border: none;
+    border-radius: 16px;
+    padding: 18px 12px;
+    cursor: pointer;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: var(--text);
+  }
+  .yn-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(180,150,180,0.18);
+  }
+  .yn-btn .yn-emoji { font-size: 28px; }
+  .yn-btn .yn-label { font-size: 13px; font-weight: 400; opacity: 0.7; }
+  .yn-btn .yn-illust { width: 64px; height: 64px; }
+
+  .btn-yes { background: var(--pink-light); }
+  .btn-no  { background: var(--mint-light); }
+
+  /* Result card */
+  .result-card {
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .result-icon {
+    font-size: 48px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  .result-title {
+    font-family: 'Kaisei Opti', serif;
+    font-size: 22px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 6px;
+    line-height: 1.5;
+  }
+
+  .result-desc {
+    font-size: 14px;
+    color: var(--text-light);
+    text-align: center;
+    line-height: 1.8;
+    margin-bottom: 24px;
+  }
+
+  .work-section {
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .work-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .work-body {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.7;
+    margin-bottom: 8px;
+  }
+
+  .work-steps {
+    font-size: 13px;
+    color: var(--text-light);
+    line-height: 1.9;
+  }
+
+  .work-steps li {
+    list-style: none;
+    padding-left: 20px;
+    position: relative;
+    margin-bottom: 4px;
+  }
+  .work-steps li::before {
+    content: '✦';
+    position: absolute;
+    left: 0;
+    font-size: 10px;
+    top: 4px;
+    opacity: 0.5;
+  }
+
+  .hint-box {
+    background: var(--yellow);
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-size: 13px;
+    line-height: 1.8;
+    margin-bottom: 20px;
+  }
+
+  .hint-box strong { font-size: 14px; }
+
+  /* LP Banner */
+  .lp-banner {
+    display: block;
+    text-decoration: none;
+    background: linear-gradient(135deg, #f9eef5, #eee8f8);
+    border: 2px solid #d8b4d8;
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 14px;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    box-shadow: 0 4px 16px rgba(180,130,180,0.15);
+    position: relative;
+    overflow: hidden;
+  }
+  .lp-banner:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(180,130,180,0.25);
+  }
+  .lp-banner-main {
+    font-family: 'Kaisei Opti', serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.9;
+    margin-bottom: 8px;
+  }
+  .lp-banner-main em {
+    font-style: normal;
+    font-weight: 700;
+    border-bottom: 2.5px solid #e88fa5;
+    padding-bottom: 1px;
+  }
+  .lp-banner-sub {
+    font-size: 12px;
+    color: var(--text-light);
+    line-height: 1.6;
+    margin-bottom: 12px;
+  }
+  .lp-banner-cta {
+    display: inline-block;
+    background: linear-gradient(135deg, #e88fa5, #9b7ec8);
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 20px;
+    border-radius: 999px;
+  }
+
+  /* Restart button */
+  .restart-btn {
+    display: block;
+    width: 100%;
+    border: 2px solid var(--pink-mid);
+    background: white;
+    border-radius: 14px;
+    padding: 14px;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #c07090;
+    cursor: pointer;
+    transition: background 0.18s, transform 0.18s;
+    text-align: center;
+  }
+  .restart-btn:hover {
+    background: var(--pink-light);
+    transform: translateY(-1px);
+  }
+
+  /* Progress dots */
+  .progress {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--pink-mid);
+    transition: background 0.3s, transform 0.3s;
+  }
+  .dot.active {
+    background: #e88fa5;
+    transform: scale(1.3);
+  }
+  .dot.done {
+    background: #b8d8c8;
+  }
+
+  /* Divider with flower */
+  .divider {
+    text-align: center;
+    font-size: 18px;
+    margin: 20px 0;
+    color: var(--pink-mid);
+    letter-spacing: 8px;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pop {
+    0%   { transform: scale(0.8); opacity: 0; }
+    70%  { transform: scale(1.05); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .pop { animation: pop 0.4s ease both; }
+
+  /* Floating petals */
+  .petal {
+    position: fixed;
+    font-size: 18px;
+    opacity: 0;
+    pointer-events: none;
+    animation: fall linear infinite;
+    z-index: 0;
+  }
+  @keyframes fall {
+    0%   { opacity: 0.7; transform: translateY(-20px) rotate(0deg); }
+    100% { opacity: 0;   transform: translateY(100vh) rotate(360deg); }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="header-badge">🌸 セルフ診断チャート</div>
+    <h1>やりたいのに<span>動けない</span>私を<br>変えるための診断</h1>
+    <p>自分にブレーキをかけてしまうあなたへ。<br>直感で選んで、最初の一歩を見つけよう。</p>
+  </div>
+
+  <div id="app"></div>
+</div>
+
+<script>
+const data = {
+  step1: {
+    question: "動けないとき、心の中はどんな感じ？",
+    sub: "今の自分にいちばん近いものを選んでみて",
+    choices: [
+      {
+        id: "confidence",
+        emoji: "😟",
+        text: "「どうせ私には無理…」",
+        sub: "自信がない・自己肯定感が低い",
+        color: "btn-pink"
+      },
+      {
+        id: "fear",
+        emoji: "😰",
+        text: "「失敗したら/見られたら怖い」",
+        sub: "他人軸・完璧主義・人目が気になる",
+        color: "btn-lavender"
+      },
+      {
+        id: "overwhelm",
+        emoji: "🤯",
+        text: "「考えすぎてフリーズしてる」",
+        sub: "やりたいことが多い・何から始めるか分からない",
+        color: "btn-mint"
+      }
+    ]
+  },
+
+  step2: {
+    confidence: {
+      question: "「できない」と思うとき、\n自分を責めてしまいがち？",
+      sub: "「また私は…」という声が頭に浮かぶ感じ",
+      yes: "selfcritique",
+      no: "forgotstrength"
+    },
+    fear: {
+      question: "行動できない理由は\n「人にどう思われるか」が気になるから？",
+      sub: "「バカにされたら」「失敗を見られたら」という恐れ",
+      yes: "otherfocus",
+      no: "perfectionism"
+    },
+    overwhelm: {
+      question: "「どれをやればいいか\nわからない」という感覚が強い？",
+      sub: "選べなくて立ち止まっている感じ",
+      yes: "toomanythings",
+      no: "overthinking"
+    }
+  },
+
+  results: {
+    selfcritique: {
+      icon: "🫂",
+      title: "自己批判ループを\n抜け出すワーク",
+      desc: "「どうせ私は…」という声が止まらないあなたへ。その声、まずは聞いてあげるところから始めよう。",
+      workTitle: "プチワーク：自分に優しい声をかける練習",
+      workBody: "「親友が同じ状況だったら、なんて言う？」",
+      workSteps: [
+        "動けなかったことを一つ思い浮かべる",
+        "「親友が同じ悩みを話してきたら？」と想像する",
+        "その友達にかける言葉を、ノートに書いてみる",
+        "その言葉を、自分自身に声に出して言ってみる"
+      ],
+      hint: "💡 自分には厳しくても、友達には優しくなれるはず。その優しさ、自分にも向けていいんだよ🌸",
+      color: "var(--pink-light)",
+      accent: "#e88fa5"
+    },
+    forgotstrength: {
+      icon: "✨",
+      title: "「本当はやれる」を\n思い出すワーク",
+      desc: "自分を責めてはいないけど、自信を失っているあなたへ。小さな「できた」がきっとある。",
+      workTitle: "プチワーク：過去の自分を掘り起こす",
+      workBody: "「過去にうまくいったこと、3つ書き出す」",
+      workSteps: [
+        "どんな小さなことでもOK。人に褒められたことは？",
+        "「なんとかなった」経験を3つ思い出す",
+        "その時の自分は、どんな力を使っていたか考える",
+        "その力が今もあることを認めてあげる"
+      ],
+      hint: "💡 今の自分に自信がないのは、過去の自分を忘れているだけかも。証拠はもうすでにあなたの中にある🌼",
+      color: "var(--peach-light)",
+      accent: "#e8a070"
+    },
+    otherfocus: {
+      icon: "🧭",
+      title: "「私はどうしたい？」に\n戻るワーク",
+      desc: "人の目が気になって動けないあなたへ。あなたの行動の主役は、あなた自身でいい。",
+      workTitle: "プチワーク：自分の声を聞く練習",
+      workBody: "「誰も見ていない世界で、それでもやる？」",
+      workSteps: [
+        "やりたいけど動けないことを一つ書く",
+        "「誰にも知られない、見られない世界でも、やりたい？」と自問",
+        "Yesなら、それはあなたの本音。Noなら、もっと本当にやりたいことを探す",
+        "本音に従った行動を、こっそり一つだけやってみる"
+      ],
+      hint: "💡 他人の評価なしで行動できたとき、初めて本当の自信が生まれる。まずは誰も見ていない場所で試してみて🌙",
+      color: "var(--lavender-light)",
+      accent: "#9b7ec8"
+    },
+    perfectionism: {
+      icon: "🎯",
+      title: "「60点でいい」を\n許可するワーク",
+      desc: "完璧じゃないと動けないあなたへ。完璧な準備より、不完全な一歩の方が100倍価値がある。",
+      workTitle: "プチワーク：わざと60点を目指す",
+      workBody: "「10分でできる、雑なバージョンを作る」",
+      workSteps: [
+        "やりたいことの「完璧バージョン」を想像する",
+        "それを10分・最低限でやったら、どんな形になるか考える",
+        "その雑なバージョンを、実際にやってみる",
+        "「できた！」を小さく祝う（ガッツポーズでOK）"
+      ],
+      hint: "💡 完璧主義は、実は行動しないための言い訳になっていることも。60点でも世界は終わらない。むしろそこから改善できる✨",
+      color: "var(--lavender-light)",
+      accent: "#9b7ec8"
+    },
+    toomanythings: {
+      icon: "🌿",
+      title: "「これだけ」を決める\n最小化ワーク",
+      desc: "やりたいことが多すぎて動けないあなたへ。全部やろうとしなくていい。今日は一つだけ。",
+      workTitle: "プチワーク：脳内を全部紙に出す",
+      workBody: "「頭の中を全部書き出して、一つだけ丸をつける」",
+      workSteps: [
+        "「やらなきゃ/やりたい」ことを全部紙に書き出す（3分間）",
+        "「今日やらなくてもいいこと」に線を引く",
+        "残ったものの中から、一番小さくできることに丸をつける",
+        "それだけを今日のタスクにする"
+      ],
+      hint: "💡 頭の中にあると全部が「急ぎ」に感じる。紙に出すと、実は今日やることは一つだけって気づけるよ🍀",
+      color: "var(--mint-light)",
+      accent: "#5a9e87"
+    },
+    overthinking: {
+      icon: "🌊",
+      title: "考えすぎをリセットする\n体動かしワーク",
+      desc: "ぐるぐる考えが止まらないあなたへ。頭が止まらないときは、まず体を動かすのが一番の近道。",
+      workTitle: "プチワーク：5分間の「考えない時間」",
+      workBody: "「体を動かして、頭を空っぽにする」",
+      workSteps: [
+        "今すぐスマホを置いて立ち上がる",
+        "5分間、好きなことをする（散歩・ストレッチ・水を飲む・歌う）",
+        "戻ってきたら「今できること、一つだけ」を書く",
+        "考える前に、その一つを始める"
+      ],
+      hint: "💡 考えすぎは、行動への入口を塞いでしまう。動くと血流が変わって、頭も切り替わる。まず体から🌈",
+      color: "var(--mint-light)",
+      accent: "#5a9e87"
+    }
+  }
+};
+
+// SVG illustrations for Yes/No buttons
+const ynIllustrations = {
+  yes: `<svg class="yn-illust" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- body hunched -->
+    <ellipse cx="32" cy="50" rx="13" ry="9" fill="#f9c8d8" opacity="0.6"/>
+    <!-- head -->
+    <circle cx="32" cy="28" r="12" fill="#fde8ee"/>
+    <!-- hair -->
+    <ellipse cx="32" cy="19" rx="12" ry="7" fill="#c8849a"/>
+    <ellipse cx="21" cy="28" rx="3.5" ry="8" fill="#c8849a"/>
+    <ellipse cx="43" cy="28" rx="3.5" ry="8" fill="#c8849a"/>
+    <!-- closed sad eyes -->
+    <path d="M26 28 Q28 26.5 30 28" stroke="#7a5a6a" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+    <path d="M34 28 Q36 26.5 38 28" stroke="#7a5a6a" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+    <!-- worried brows -->
+    <path d="M25 24 Q28 22.5 30 23.5" stroke="#c8849a" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+    <path d="M34 23.5 Q36 22.5 39 24" stroke="#c8849a" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+    <!-- sad mouth -->
+    <path d="M28 34 Q32 32 36 34" stroke="#c8849a" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+    <!-- arms hugging self -->
+    <path d="M20 42 Q17 46 19 51" stroke="#f9c8d8" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+    <path d="M44 42 Q47 46 45 51" stroke="#f9c8d8" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+    <!-- tears -->
+    <ellipse cx="27" cy="32" rx="1.2" ry="1.6" fill="#b8d8f0" opacity="0.85"/>
+    <ellipse cx="37" cy="32" rx="1.2" ry="1.6" fill="#b8d8f0" opacity="0.85"/>
+  </svg>`,
+  no: `<svg class="yn-illust" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- body upright -->
+    <ellipse cx="32" cy="50" rx="13" ry="9" fill="#b8e0d4" opacity="0.6"/>
+    <!-- head -->
+    <circle cx="32" cy="28" r="12" fill="#e2f4ef"/>
+    <!-- hair neat -->
+    <ellipse cx="32" cy="19" rx="12" ry="6" fill="#6aab90"/>
+    <ellipse cx="21" cy="27" rx="3.5" ry="8" fill="#6aab90"/>
+    <ellipse cx="43" cy="27" rx="3.5" ry="8" fill="#6aab90"/>
+    <!-- gentle eyes -->
+    <path d="M26 27 Q28 25 30 27" stroke="#3a7a60" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+    <path d="M34 27 Q36 25 38 27" stroke="#3a7a60" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+    <!-- soft brows -->
+    <path d="M25.5 23.5 Q28 22 30 23" stroke="#6aab90" stroke-width="1.1" stroke-linecap="round" fill="none"/>
+    <path d="M34 23 Q36 22 38.5 23.5" stroke="#6aab90" stroke-width="1.1" stroke-linecap="round" fill="none"/>
+    <!-- small smile -->
+    <path d="M28 33 Q32 36 36 33" stroke="#5a9e87" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+    <!-- rosy cheeks -->
+    <ellipse cx="24" cy="31" rx="3" ry="1.8" fill="#f9b8c8" opacity="0.45"/>
+    <ellipse cx="40" cy="31" rx="3" ry="1.8" fill="#f9b8c8" opacity="0.45"/>
+    <!-- arms relaxed -->
+    <path d="M20 42 Q16 47 18 52" stroke="#b8e0d4" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+    <path d="M44 42 Q48 47 46 52" stroke="#b8e0d4" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+    <!-- small sparkle -->
+    <path d="M46 18 L47 15 L48 18 L51 19 L48 20 L47 23 L46 20 L43 19 Z" fill="#fbe9a0" opacity="0.9"/>
+  </svg>`
+};
+
+// SVG illustrations for each choice
+const illustrations = {
+  confidence: `<svg class="illust" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="26" cy="38" rx="11" ry="8" fill="#f9c8d8" opacity="0.7"/>
+    <circle cx="26" cy="20" r="10" fill="#fde8ee"/>
+    <ellipse cx="26" cy="14" rx="10" ry="6" fill="#c8849a"/>
+    <ellipse cx="17" cy="22" rx="3" ry="6" fill="#c8849a"/>
+    <ellipse cx="35" cy="22" rx="3" ry="6" fill="#c8849a"/>
+    <ellipse cx="22" cy="21" rx="1.5" ry="1.8" fill="#7a5a6a"/>
+    <ellipse cx="30" cy="21" rx="1.5" ry="1.8" fill="#7a5a6a"/>
+    <path d="M19.5 17.5 Q22 16 24 17" stroke="#c8849a" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+    <path d="M28 17 Q30 16 32.5 17.5" stroke="#c8849a" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+    <path d="M22 26 Q26 24 30 26" stroke="#c8849a" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+    <path d="M16 33 Q13 37 14 41" stroke="#f9c8d8" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <path d="M36 33 Q39 37 38 41" stroke="#f9c8d8" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <ellipse cx="21" cy="24" rx="1" ry="1.4" fill="#b8d8f0" opacity="0.8"/>
+  </svg>`,
+  fear: `<svg class="illust" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="26" cy="38" rx="11" ry="8" fill="#d8caed" opacity="0.7"/>
+    <circle cx="26" cy="20" r="10" fill="#ede8f8"/>
+    <ellipse cx="26" cy="13" rx="10" ry="5" fill="#9b8ac0"/>
+    <ellipse cx="16" cy="20" rx="3" ry="7" fill="#9b8ac0"/>
+    <ellipse cx="36" cy="20" rx="3" ry="7" fill="#9b8ac0"/>
+    <circle cx="22" cy="21" r="2.5" fill="white"/>
+    <circle cx="30" cy="21" r="2.5" fill="white"/>
+    <circle cx="22" cy="21" r="1.4" fill="#7a5a9a"/>
+    <circle cx="30" cy="21" r="1.4" fill="#7a5a9a"/>
+    <circle cx="22.8" cy="20.2" r="0.6" fill="white"/>
+    <circle cx="30.8" cy="20.2" r="0.6" fill="white"/>
+    <path d="M22 26.5 Q26 25 30 26.5" stroke="#9b8ac0" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+    <path d="M16 30 Q14 34 15 38" stroke="#d8caed" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <path d="M36 30 Q38 34 37 38" stroke="#d8caed" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <path d="M34 14 Q35 11 34 9" stroke="#b8d8f0" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+    <circle cx="34" cy="9" r="1.2" fill="#b8d8f0"/>
+  </svg>`,
+  overwhelm: `<svg class="illust" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="26" cy="38" rx="11" ry="8" fill="#b8e0d4" opacity="0.7"/>
+    <circle cx="26" cy="20" r="10" fill="#e2f4ef"/>
+    <ellipse cx="26" cy="12" rx="10" ry="5" fill="#6aab90"/>
+    <ellipse cx="16" cy="19" rx="3" ry="7" fill="#6aab90"/>
+    <ellipse cx="36" cy="19" rx="3" ry="7" fill="#6aab90"/>
+    <path d="M18 11 Q16 7 18 5" stroke="#6aab90" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+    <path d="M26 10 Q26 6 28 4" stroke="#6aab90" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+    <path d="M33 12 Q36 8 35 5" stroke="#6aab90" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+    <path d="M21 20 Q22 18.5 23 20 Q22 21.5 21 20" stroke="#5a8a78" stroke-width="1" fill="none"/>
+    <path d="M29 20 Q30 18.5 31 20 Q30 21.5 29 20" stroke="#5a8a78" stroke-width="1" fill="none"/>
+    <circle cx="22" cy="20" r="0.5" fill="#5a8a78"/>
+    <circle cx="30" cy="20" r="0.5" fill="#5a8a78"/>
+    <path d="M22 26 Q24 27.5 26 26 Q28 24.5 30 26" stroke="#6aab90" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+    <path d="M16 32 Q11 28 12 24" stroke="#b8e0d4" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <path d="M36 32 Q41 28 40 24" stroke="#b8e0d4" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <circle cx="8" cy="18" r="1.5" fill="#6aab90" opacity="0.5"/>
+    <circle cx="44" cy="16" r="1.5" fill="#6aab90" opacity="0.5"/>
+    <circle cx="6" cy="12" r="1" fill="#6aab90" opacity="0.4"/>
+    <circle cx="46" cy="11" r="1" fill="#6aab90" opacity="0.4"/>
+  </svg>`
+};
+
+let state = { step: 1, choice1: null };
+
+function render() {
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+
+  if (state.step === 1) {
+    app.innerHTML = renderStep1();
+  } else if (state.step === 2) {
+    app.innerHTML = renderStep2();
+  } else if (state.step === 3) {
+    app.innerHTML = renderResult();
+    spawnPetals();
+  }
+
+  bindEvents();
+}
+
+function renderProgress(active) {
+  const steps = [1, 2, 3];
+  return `<div class="progress">
+    ${steps.map(s => `<div class="dot ${s < active ? 'done' : s === active ? 'active' : ''}"></div>`).join('')}
+  </div>`;
+}
+
+function renderStep1() {
+  const s = data.step1;
+  return `
+    ${renderProgress(1)}
+    <div class="card">
+      <div class="step-label">Step 1</div>
+      <div class="question">${s.question}</div>
+      <div class="question-sub">${s.sub}</div>
+      <div class="choices">
+        ${s.choices.map(c => `
+          <button class="choice-btn ${c.color}" data-action="step1" data-id="${c.id}">
+            ${illustrations[c.id]}
+            <div class="choice-text">
+              ${c.text}
+              <div class="choice-sub">${c.sub}</div>
+            </div>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderStep2() {
+  const s = data.step2[state.choice1];
+  return `
+    ${renderProgress(2)}
+    <div class="card">
+      <div class="step-label">Step 2</div>
+      <div class="question" style="white-space:pre-line">${s.question}</div>
+      <div class="question-sub">${s.sub}</div>
+      <div class="yn-wrap">
+        <button class="yn-btn btn-yes" data-action="step2" data-val="yes">
+          ${ynIllustrations.yes}
+          <strong>Yes</strong>
+          <span class="yn-label">そんな感じ</span>
+        </button>
+        <button class="yn-btn btn-no" data-action="step2" data-val="no">
+          ${ynIllustrations.no}
+          <strong>No</strong>
+          <span class="yn-label">そこまでは…</span>
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function renderResult() {
+  const key = data.step2[state.choice1][state.answer];
+  const r = data.results[key];
+  return `
+    ${renderProgress(3)}
+    <div class="card result-card">
+      <div class="result-icon pop">${r.icon}</div>
+      <div class="result-title pop" style="white-space:pre-line">${r.title}</div>
+      <div class="result-desc">${r.desc}</div>
+
+      <div class="work-section" style="background:${r.color}">
+        <div class="work-title" style="color:${r.accent}">🌸 あなたへのプチワーク</div>
+        <div class="work-body">${r.workBody}</div>
+        <ul class="work-steps">
+          ${r.workSteps.map(s => `<li>${s}</li>`).join('')}
+        </ul>
+      </div>
+
+      <div class="hint-box">${r.hint}</div>
+
+      <a href="https://ramefudekigyou.hp.peraichi.com/happyfude" target="_blank" class="lp-banner">
+        <div class="lp-banner-main">「どうせ私には無理」が口ぐせだった私が<br><em>筆文字</em>と<em>マインドセルフケア</em>で心がゆるんで、<br><em>おうちで起業</em>できた。</div>
+        <div class="lp-banner-sub">✏️ 筆・イラスト未経験、ビジネス初心者からのリアルな話です</div>
+        <div class="lp-banner-cta">くわしく読む →</div>
+      </a>
+
+      <button class="restart-btn" data-action="restart">
+        🔄 もう一度診断してみる
+      </button>
+    </div>
+  `;
+}
+
+function bindEvents() {
+  document.querySelectorAll('[data-action="step1"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.choice1 = btn.dataset.id;
+      state.step = 2;
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-action="step2"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.answer = btn.dataset.val;
+      state.step = 3;
+      render();
+    });
+  });
+
+  document.querySelector('[data-action="restart"]')?.addEventListener('click', () => {
+    state = { step: 1, choice1: null };
+    render();
+  });
+}
+
+function spawnPetals() {
+  const emojis = ['🌸', '🌼', '✨', '🌿', '💮'];
+  for (let i = 0; i < 8; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'petal';
+      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.animationDuration = (3 + Math.random() * 4) + 's';
+      el.style.animationDelay = (Math.random() * 2) + 's';
+      el.style.fontSize = (14 + Math.random() * 14) + 'px';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 8000);
+    }, i * 200);
+  }
+}
+
+render();
+</script>
+</body>
+</html>
